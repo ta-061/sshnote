@@ -25,3 +25,20 @@ jobs:
       - run: python -m unittest discover -v tests
       - name: Install as a package
         run: pip install . && sshnote --version
+
+  homebrew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and test the formula
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew tap ta-061/sshnote "$GITHUB_WORKSPACE"
+          brew install ta-061/sshnote/sshnote
+          brew test ta-061/sshnote/sshnote
+          sshnote --version
