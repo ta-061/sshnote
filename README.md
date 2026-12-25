@@ -2,13 +2,13 @@
 
 [![test](https://github.com/ta-061/sshnote/actions/workflows/test.yml/badge.svg)](https://github.com/ta-061/sshnote/actions/workflows/test.yml)
 [![release](https://img.shields.io/github/v/release/ta-061/sshnote)](https://github.com/ta-061/sshnote/releases)
-[![license](https://img.shields.io/github/license/ta-061/sshnote)](LICENSE)
+[![license](https://img.shields.io/github/license/ta-061/sshnote)](https://github.com/ta-061/sshnote/blob/main/LICENSE)
 
-**Remember what each SSH host is for.** English | [日本語](README.ja.md)
+**Remember what each SSH host is for.** English | [日本語](https://github.com/ta-061/sshnote/blob/main/README.ja.md)
 
 sshnote lists the hosts in your `~/.ssh/config` next to notes you write yourself, and connects to the one you pick.
 
-![Host list with notes](docs/images/list.png)
+![Host list with notes](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/list.png)
 
 - **Your SSH config is never modified.** Notes are kept in a separate file.
 - **Search by note.** Type `gpu` or `backup` instead of recalling a host name.
@@ -39,20 +39,30 @@ brew install ta-061/sshnote/sshnote
 ### uv
 
 ```sh
-uv tool install git+https://github.com/ta-061/sshnote
+uv tool install sshnote
 ```
 
 ### pipx
 
 ```sh
-pipx install git+https://github.com/ta-061/sshnote
+pipx install sshnote
 ```
+
+Inside a virtual environment, `pip install sshnote` works too.
+
+### npm
+
+```sh
+npm install -g sshnote
+```
+
+sshnote is written in Python, so Python 3.9 or later is still required.
 
 ### Single file
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.0/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.1/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
@@ -81,7 +91,7 @@ Run `sshnote` to open the list.
 
 While searching, letters go into the search box, so move with the arrow keys.
 
-![Editing a note](docs/images/edit.png)
+![Editing a note](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/edit.png)
 
 You can also work from the command line:
 
@@ -101,7 +111,7 @@ eval "$(sshnote init zsh)"
 
 Type `ssh ` and press `Tab` to see your hosts. Press `Tab` again to choose one with the arrow keys. It also works for `scp`, `sftp` and `rsync`.
 
-![Tab completion with notes](docs/images/completion.png)
+![Tab completion with notes](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/completion.png)
 
 If zsh completion is not enabled yet, this line enables it.
 
@@ -138,4 +148,4 @@ The tests drive the real interface in a pseudo-terminal with a fake `ssh`. Bug r
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/ta-061/sshnote/blob/main/LICENSE)

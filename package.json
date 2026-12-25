@@ -1,0 +1,14 @@
+{
+  "name": "sshnote",
+  "version": "0.1.1",
+  "description": "Remember what each SSH host is for: browse ~/.ssh/config with notes, then connect (requires Python 3.9+)",
+  "keywords": ["ssh", "ssh-config", "cli", "tui", "zsh-completion"],
+  "homepage": "https://github.com/ta-061/sshnote",
+  "bugs": "https://github.com/ta-061/sshnote/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/ta-061/sshnote.git" },
+  "license": "MIT",
+  "author": "ta-061",
+  "bin": { "sshnote": "sshnote.py" },
+  "files": ["sshnote.py", "README.ja.md"],
+  "os": ["darwin", "linux"]
+}

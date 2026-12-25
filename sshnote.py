@@ -17,7 +17,7 @@ import tempfile
 import time
 import unicodedata
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 TEXT = {
     "ja": {

@@ -2,13 +2,13 @@
 
 [![test](https://github.com/ta-061/sshnote/actions/workflows/test.yml/badge.svg)](https://github.com/ta-061/sshnote/actions/workflows/test.yml)
 [![release](https://img.shields.io/github/v/release/ta-061/sshnote)](https://github.com/ta-061/sshnote/releases)
-[![license](https://img.shields.io/github/license/ta-061/sshnote)](LICENSE)
+[![license](https://img.shields.io/github/license/ta-061/sshnote)](https://github.com/ta-061/sshnote/blob/main/LICENSE)
 
-**「この SSH 接続先、何だっけ？」をなくすツールです。** [English](README.md) | 日本語
+**「この SSH 接続先、何だっけ？」をなくすツールです。** [English](https://github.com/ta-061/sshnote/blob/main/README.md) | 日本語
 
 `~/.ssh/config` の接続先を、自分で書いたメモと並べて表示し、選んで接続できます。
 
-![メモ付きの接続先一覧](docs/images/list-ja.png)
+![メモ付きの接続先一覧](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/list-ja.png)
 
 - **SSH の設定を書き換えません。** メモは別のファイルに保存します。
 - **メモで検索できます。** 接続先の名前を忘れても、「研究室」や「バックアップ」で探せます。
@@ -39,20 +39,30 @@ brew install ta-061/sshnote/sshnote
 ### uv
 
 ```sh
-uv tool install git+https://github.com/ta-061/sshnote
+uv tool install sshnote
 ```
 
 ### pipx
 
 ```sh
-pipx install git+https://github.com/ta-061/sshnote
+pipx install sshnote
 ```
+
+仮想環境の中なら `pip install sshnote` でも入ります。
+
+### npm
+
+```sh
+npm install -g sshnote
+```
+
+sshnote は Python 製なので、npm で入れる場合も Python 3.9 以上が必要です。
 
 ### ファイル1つだけ置く
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.0/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.1/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
@@ -81,7 +91,7 @@ cd sshnote
 
 検索中は文字がそのまま入力されるので、矢印キーで動いてください。
 
-![メモの編集](docs/images/edit-ja.png)
+![メモの編集](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/edit-ja.png)
 
 コマンドだけでも使えます。
 
@@ -101,7 +111,7 @@ eval "$(sshnote init zsh)"
 
 `ssh ` と打って `Tab` を押すと接続先が出ます。もう一度 `Tab` を押すと矢印キーで選べます。`scp`、`sftp`、`rsync` でも使えます。
 
-![メモ付きの Tab 補完](docs/images/completion-ja.png)
+![メモ付きの Tab 補完](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/completion-ja.png)
 
 zsh の補完機能が無効だった場合は、この1行で有効になります。
 
@@ -138,4 +148,4 @@ python3 -m unittest discover tests
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](https://github.com/ta-061/sshnote/blob/main/LICENSE)

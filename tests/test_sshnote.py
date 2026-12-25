@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -100,6 +101,13 @@ class CommandTest(Base):
                           ({"LC_ALL": "en_US.UTF-8"}, "en")):
             with mock.patch.dict(os.environ, env, clear=True):
                 self.assertEqual(n.detect_language(), want)
+
+    def test_versions_agree(self):
+        root = os.path.dirname(os.path.abspath(n.__file__))
+        for name in ("pyproject.toml", "package.json"):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                found = re.search(r'^\s*"?version"?\s*[=:]\s*"([^"]+)"', f.read(), re.M)
+            self.assertEqual(found.group(1), n.__version__, name)
 
 
 if __name__ == "__main__":
