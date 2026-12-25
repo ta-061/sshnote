@@ -110,5 +110,66 @@ class CommandTest(Base):
             self.assertEqual(found.group(1), n.__version__, name)
 
 
+class CompletionTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.rc = os.path.join(self.dir, ".zshrc")
+
+    def run_action(self, action):
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"ZDOTDIR": self.dir}), \
+                mock.patch("shutil.which", return_value="/bin/zsh"), \
+                contextlib.redirect_stdout(out):
+            n.main(["--lang", "en", "completion", action])
+        return out.getvalue()
+
+    def read(self):
+        with open(self.rc, "rb") as f:
+            return f.read()
+
+    def test_on_and_off_restore_the_file(self):
+        original = "export A=1\n# 日本語\n".encode() + b"# \xff\r\n"
+        with open(self.rc, "wb") as f:
+            f.write(original)
+        os.chmod(self.rc, 0o640)
+        self.assertIn("now on", self.run_action("on"))
+        self.assertTrue(self.read().startswith(original))
+        self.assertIn("already on", self.run_action("on"))
+        self.assertEqual(self.read().count(b"sshnote init zsh"), 1)
+        self.assertIn("already on", self.run_action("status"))
+        self.assertIn("now off", self.run_action("off"))
+        self.assertEqual(self.read(), original)
+        self.assertEqual(stat.S_IMODE(os.stat(self.rc).st_mode), 0o640)
+        self.assertIn("not on", self.run_action("off"))
+
+    def test_new_file(self):
+        self.assertIn("not on", self.run_action("status"))
+        self.assertFalse(os.path.exists(self.rc))
+        self.run_action("on")
+        self.assertEqual(self.read().decode(), n.BLOCK)
+
+    def test_symlink_is_kept(self):
+        real = self.write("dotfile", "x=1\n")
+        os.symlink(real, self.rc)
+        self.run_action("on")
+        self.assertTrue(os.path.islink(self.rc))
+        with open(real) as f:
+            self.assertIn(n.BLOCK, f.read())
+
+    def test_manual_setup(self):
+        self.write(".zshrc", 'a=1\neval "$(sshnote init zsh)"\nb=2\n')
+        self.assertIn("already on", self.run_action("on"))
+        self.run_action("off")
+        self.assertEqual(self.read(), b"a=1\nb=2\n")
+
+    def test_custom_setup_is_reported_not_edited(self):
+        body = 'if true; then eval "$(sshnote init zsh)"; fi\n'
+        self.write(".zshrc", body)
+        with self.assertRaises(SystemExit) as caught:
+            self.run_action("off")
+        self.assertIn("line 1", str(caught.exception))
+        self.assertEqual(self.read().decode(), body)
+
+
 if __name__ == "__main__":
     unittest.main()

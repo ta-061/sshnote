@@ -10,14 +10,16 @@ import glob
 import json
 import locale
 import os
+import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unicodedata
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 TEXT = {
     "ja": {
@@ -49,7 +51,17 @@ TEXT = {
         "h_lang": "表示言語（省略時は環境に合わせる）",
         "h_list": "一覧を文字で表示する",
         "h_note": "メモを書く（空文字 \"\" で削除）",
-        "h_init": "Tab 補完の設定を出力する（.zshrc 用）",
+        "h_init": "Tab 補完の設定を出力する（自分で .zshrc に書く場合）",
+        "h_comp": "Tab 補完を有効 (on) / 無効 (off) にする。状態の確認は status",
+        "comp_on": "Tab 補完を有効にしました: {}",
+        "comp_off": "Tab 補完を無効にしました: {}",
+        "comp_already_on": "Tab 補完はすでに有効です: {}",
+        "comp_already_off": "Tab 補完は有効になっていません: {}",
+        "comp_backup": "変更前のファイル: {}",
+        "comp_restart": "新しいターミナルを開くか、exec zsh を実行すると反映されます。",
+        "comp_manual": "自分で書いた設定が残っています。次の行を手で消してください: {} の {} 行目",
+        "comp_no_zsh": "Tab 補完には zsh が必要ですが、見つかりません。",
+        "comp_failed": "変更できませんでした: {}",
     },
     "en": {
         "title": "SSH hosts",
@@ -80,17 +92,28 @@ TEXT = {
         "h_lang": "display language (default: detected)",
         "h_list": "print hosts and notes as plain text",
         "h_note": "set the note for a host (\"\" deletes it)",
-        "h_init": "print the Tab completion setup for .zshrc",
+        "h_init": "print the Tab completion setup, to add to .zshrc yourself",
+        "h_comp": "turn Tab completion on or off, or show its status",
+        "comp_on": "Tab completion is now on: {}",
+        "comp_off": "Tab completion is now off: {}",
+        "comp_already_on": "Tab completion is already on: {}",
+        "comp_already_off": "Tab completion is not on: {}",
+        "comp_backup": "Previous version of the file: {}",
+        "comp_restart": "Open a new terminal or run: exec zsh",
+        "comp_manual": "A setup you wrote yourself remains. Remove it by hand: {}, line {}",
+        "comp_no_zsh": "Tab completion needs zsh, which was not found.",
+        "comp_failed": "Could not make the change: {}",
     },
 }
 
 
 # Replaces the host candidates used by the stock zsh ssh/scp/sftp/rsync completion.
+# When sshnote has nothing to offer, the stock candidates are used instead.
 ZSH_INIT = r"""
 if (( ! $+functions[compdef] )); then
   autoload -Uz compinit && compinit -i
 fi
-_ssh_hosts() {
+_sshnote_hosts() {
   local -a names shown extra
   local name line expl
   integer i=${words[(I)-F]}
@@ -103,6 +126,16 @@ _ssh_hosts() {
   _wanted hosts expl 'remote host name' \
     compadd -M 'm:{a-zA-Z}={A-Za-z} r:|.=* r:|=*' "$@" -l -d shown -a names
 }
+_sshnote_or_stock() {
+  _sshnote_hosts "$@" && return
+  unfunction _ssh_hosts
+  autoload -Uz _ssh_hosts
+  _ssh_hosts "$@"
+  local ret=$?
+  _ssh_hosts() { _sshnote_or_stock "$@" }
+  return ret
+}
+_ssh_hosts() { _sshnote_or_stock "$@" }
 zmodload zsh/complist
 zstyle ':completion:*:*:(ssh|scp|sftp|rsync):*' menu select
 zstyle ':completion:*:*:(ssh|scp|sftp|rsync):*' users
@@ -260,6 +293,78 @@ class Store:
         except BaseException:
             os.unlink(tmp)
             raise
+
+
+# ---- turning completion on and off ----------------------------------------
+
+BLOCK = """# >>> sshnote completion >>>
+(( $+commands[sshnote] )) && eval "$(sshnote init zsh)"
+# <<< sshnote completion <<<
+"""
+BLOCK_RE = re.compile(r"\n?^# >>> sshnote completion >>>\n.*?^# <<< sshnote completion <<<\n?",
+                      re.M | re.S)
+MANUAL_RE = re.compile(r"""^[ \t]*eval "\$\(sshnote init zsh\)"[ \t]*(?:\n|\Z)""", re.M)
+
+
+def zshrc_path():
+    return os.path.join(os.environ.get("ZDOTDIR") or os.path.expanduser("~"), ".zshrc")
+
+
+def setup_lines(body):
+    """Line numbers of active sshnote setup in a .zshrc."""
+    return [i for i, line in enumerate(body.split("\n"), 1)
+            if "sshnote init zsh" in line and not line.lstrip().startswith("#")]
+
+
+def rewrite(path, new):
+    """Replace a file, keeping its mode, any symlink to it, and a backup."""
+    real = os.path.realpath(path)
+    backup = None
+    if os.path.exists(real):
+        backup = path + ".sshnote-backup"
+        shutil.copy2(real, backup)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
+            f.write(new)
+        if backup:
+            shutil.copymode(real, tmp)
+        else:
+            os.chmod(tmp, 0o644)
+        os.replace(tmp, real)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+    return backup
+
+
+def completion(action, text):
+    path = zshrc_path()
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+            body = f.read()
+    except FileNotFoundError:
+        body = ""
+    enabled = bool(setup_lines(body))
+    if action == "status" or enabled == (action == "on"):
+        print(text["comp_already_on" if enabled else "comp_already_off"].format(path))
+        return
+    if action == "on":
+        if not shutil.which("zsh"):
+            sys.exit(text["comp_no_zsh"])
+        gap = "" if not body else "\n" if body.endswith("\n") else "\n\n"
+        new = body + gap + BLOCK
+    else:
+        new = MANUAL_RE.sub("", BLOCK_RE.sub("", body))
+    if new != body:
+        backup = rewrite(path, new)
+        if backup:
+            print(text["comp_backup"].format(backup))
+    left = setup_lines(new) if action == "off" else []
+    if left:
+        sys.exit(text["comp_manual"].format(path, ", ".join(map(str, left))))
+    print(text["comp_" + action].format(path))
+    print(text["comp_restart"])
 
 
 # ---- text helpers ---------------------------------------------------------
@@ -517,11 +622,13 @@ def build_parser(text):
     parser.add_argument("--config", metavar="PATH", help=text["h_config"])
     parser.add_argument("--lang", choices=sorted(TEXT), help=text["h_lang"])
     parser.add_argument("--version", action="version", version="sshnote " + __version__)
-    sub = parser.add_subparsers(dest="command", metavar="{list,note,init}")
+    sub = parser.add_subparsers(dest="command", metavar="{list,note,completion,init}")
     sub.add_parser("list", help=text["h_list"])
     p = sub.add_parser("note", help=text["h_note"])
     p.add_argument("host")
     p.add_argument("text")
+    p = sub.add_parser("completion", help=text["h_comp"])
+    p.add_argument("action", choices=["on", "off", "status"])
     p = sub.add_parser("init", help=text["h_init"])
     p.add_argument("shell", choices=["zsh"])
     sub.add_parser("candidates")  # used by the completion function
@@ -535,6 +642,12 @@ def main(argv=None):
     text = TEXT[args.lang or lang]
     if args.command == "init":
         print(ZSH_INIT.strip())
+        return
+    if args.command == "completion":
+        try:
+            completion(args.action, text)
+        except OSError as e:
+            sys.exit(text["comp_failed"].format(e))
         return
 
     config = args.config or "~/.ssh/config"

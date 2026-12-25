@@ -7,6 +7,7 @@ import select
 import shutil
 import signal
 import struct
+import subprocess
 import sys
 import tempfile
 import termios
@@ -102,14 +103,29 @@ class TerminalTest(unittest.TestCase):
         with open(os.path.join(self.home, ".config/sshnote/notes.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["web"]["note"], "公開サイト")
 
+    def start_zsh(self):
+        self.write(".zshrc", 'PATH="$HOME/bin:$PATH"\nPS1="READY> "\n')
+        subprocess.run(["sshnote", "completion", "on"], env=self.env, check=True,
+                       stdout=subprocess.DEVNULL)
+        term = self.start("zsh", "-i")
+        term.expect("READY> ")
+        return term
+
+    @unittest.skipUnless(shutil.which("zsh"), "zsh is not installed")
+    def test_zsh_falls_back_to_stock_hosts(self):
+        self.write(".zshenv", "skip_global_compinit=1\n")
+        self.write(".config/sshnote/notes.json", "broken")
+        term = self.start_zsh()
+        for _ in range(2):  # the fallback must not disable itself
+            term.send("ssh gp\t\r")
+            term.expect("FAKE-SSH: gpu")
+
     @unittest.skipUnless(shutil.which("zsh"), "zsh is not installed")
     def test_zsh_completion(self):
         self.write(".config/sshnote/notes.json", '{"gpu": {"note": "Lab-GPU-box"}}')
         # Ubuntu's /etc/zsh/zshrc runs its own compinit, which can stop at a prompt.
         self.write(".zshenv", "skip_global_compinit=1\n")
-        self.write(".zshrc", 'PATH="$HOME/bin:$PATH"\neval "$(sshnote init zsh)"\nPS1="READY> "\n')
-        term = self.start("zsh", "-i")
-        term.expect("READY> ")
+        term = self.start_zsh()
         term.send("ssh \t")
         term.expect("Lab-GPU-box")
         term.send("\x15ssh gp\t\r")

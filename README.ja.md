@@ -62,7 +62,7 @@ sshnote は Python 製なので、npm で入れる場合も Python 3.9 以上が
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.2/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.3/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
@@ -103,17 +103,37 @@ sshnote --config ./other_config           # 別の ssh config を使う
 
 ## Tab 補完（zsh）
 
-`~/.zshrc` の最後に次の1行を足して、新しいターミナルを開きます。
+次のコマンドで有効にして、新しいターミナルを開きます。
 
 ```sh
-eval "$(sshnote init zsh)"
+sshnote completion on
 ```
 
 `ssh ` と打って `Tab` を押すと接続先が出ます。もう一度 `Tab` を押すと矢印キーで選べます。`scp`、`sftp`、`rsync` でも使えます。
 
 ![メモ付きの Tab 補完](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/completion-ja.png)
 
-zsh の補完機能が無効だった場合は、この1行で有効になります。
+| コマンド | 動作 |
+|---|---|
+| `sshnote completion on` | 有効にする |
+| `sshnote completion off` | 無効にする |
+| `sshnote completion status` | 有効かどうかを表示する |
+
+最初は無効です。`on` は `.zshrc` の最後に目印付きの短い設定を足し、`off` はそれを取り除きます。変更前のファイルは `.zshrc.sshnote-backup` に残ります。
+
+`.zshrc` を自分で管理したい場合は、代わりに次の1行を最後に足してください。
+
+```sh
+eval "$(sshnote init zsh)"
+```
+
+### ほかの補完ツールとの関係
+
+- 差し替えるのは接続先の候補だけです。`-i` や `-p` などのオプションは、zsh 標準の補完がそのまま働きます。
+- sshnote が候補を出せないときは、標準の候補に戻ります。
+- zsh-ssh のように `ssh` の `Tab` を変えるプラグインとは、競合することがあります。どちらか一方を使ってください。
+- Oh My Zsh などを使っている場合は、sshnote の設定をそれより後に置いてください。
+- zsh の補完機能が無効だった場合は、sshnote が有効にします。
 
 ## 表示言語
 

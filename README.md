@@ -62,7 +62,7 @@ sshnote is written in Python, so Python 3.9 or later is still required.
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.2/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.3/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
@@ -103,17 +103,37 @@ sshnote --config ./other_config           # use another ssh config
 
 ## Tab completion (zsh)
 
-Add this line to the end of `~/.zshrc`, then open a new terminal:
+Turn it on with one command, then open a new terminal:
 
 ```sh
-eval "$(sshnote init zsh)"
+sshnote completion on
 ```
 
 Type `ssh ` and press `Tab` to see your hosts. Press `Tab` again to choose one with the arrow keys. It also works for `scp`, `sftp` and `rsync`.
 
 ![Tab completion with notes](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/completion.png)
 
-If zsh completion is not enabled yet, this line enables it.
+| Command | Action |
+|---|---|
+| `sshnote completion on` | Turn it on |
+| `sshnote completion off` | Turn it off |
+| `sshnote completion status` | Show whether it is on |
+
+It is off until you turn it on. `on` adds a short marked block to the end of your `.zshrc`, and `off` removes it. The previous version of the file is saved as `.zshrc.sshnote-backup`.
+
+To manage `.zshrc` yourself, add this line at the end instead:
+
+```sh
+eval "$(sshnote init zsh)"
+```
+
+### Working with other completion tools
+
+- sshnote replaces only the list of host names. Options such as `-i` and `-p` still use the standard zsh completion.
+- If sshnote has nothing to offer, the standard host list is used.
+- Plugins that also change `Tab` for `ssh`, such as zsh-ssh, may conflict. Use one or the other.
+- If you use a framework such as Oh My Zsh, keep the sshnote setup after it.
+- If zsh completion is not enabled yet, sshnote enables it.
 
 ## Language
 
