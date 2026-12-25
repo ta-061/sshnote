@@ -1,6 +1,6 @@
 {
   "name": "sshnote",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Remember what each SSH host is for: browse ~/.ssh/config with notes, then connect (requires Python 3.9+)",
   "keywords": ["ssh", "ssh-config", "cli", "tui", "zsh-completion"],
   "homepage": "https://github.com/ta-061/sshnote",

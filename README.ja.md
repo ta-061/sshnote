@@ -62,7 +62,7 @@ sshnote は Python 製なので、npm で入れる場合も Python 3.9 以上が
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.3/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.4/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
