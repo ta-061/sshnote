@@ -3,8 +3,8 @@ class Sshnote < Formula
 
   desc "Browse your SSH hosts with notes, then connect"
   homepage "https://github.com/ta-061/sshnote"
-  url "https://github.com/ta-061/sshnote/archive/refs/tags/v0.1.3.tar.gz"
-  sha256 "fc422472b0acb563262e69708d714c71056daac942d137de7a74efb2af6c7a05"
+  url "https://github.com/ta-061/sshnote/archive/refs/tags/v0.1.4.tar.gz"
+  sha256 "3b58b13238c545b7f6dbadbf114c1ecb318b8216ed142316996a4d7e6d6d8b1c"
   license "MIT"
 
   depends_on "python@3.13"
