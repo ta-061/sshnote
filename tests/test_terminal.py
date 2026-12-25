@@ -57,8 +57,9 @@ class Terminal:
             os.kill(self.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        os.waitpid(self.pid, 0)
+        # Close first: on macOS a dying process waits for unread terminal output.
         os.close(self.fd)
+        os.waitpid(self.pid, 0)
 
 
 class TerminalTest(unittest.TestCase):
