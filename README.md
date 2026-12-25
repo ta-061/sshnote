@@ -130,14 +130,6 @@ sshnote makes no network connections itself. It only starts `ssh`.
 - Options inside `Match` blocks are not shown in the list. `ssh` still applies them when you connect.
 - "Last used" only counts connections started from the sshnote list.
 
-## Similar tools
-
-- [zsh-ssh](https://github.com/sunlei/zsh-ssh): fzf-based zsh completion, with descriptions written in the ssh config
-- [sshclick](https://github.com/karlot/sshclick): manages the ssh config, with groups and host info stored as comments
-- [purple](https://github.com/erickochen/purple) and [lazyssh](https://github.com/Adembc/lazyssh): full-featured SSH managers with tags
-
-sshnote is a smaller tool for people who want notes without anything editing their ssh config.
-
 ## Development
 
 ```sh

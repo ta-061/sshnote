@@ -130,14 +130,6 @@ sshnote 自身は通信しません。`ssh` を起動するだけです。
 - `Match` ブロック内の設定は一覧に反映されません。接続時は `ssh` が通常どおり適用します。
 - 最終接続に記録されるのは、sshnote の一覧から始めた接続だけです。
 
-## 似ているツール
-
-- [zsh-ssh](https://github.com/sunlei/zsh-ssh): fzf を使う zsh 補完。説明は ssh config に書く
-- [sshclick](https://github.com/karlot/sshclick): ssh config の管理ツール。グループや説明をコメントとして保存する
-- [purple](https://github.com/erickochen/purple)、[lazyssh](https://github.com/Adembc/lazyssh): タグ付けもできる多機能な SSH 管理ツール
-
-sshnote は、ssh config に手を入れずにメモだけ残したい人向けの小さなツールです。
-
 ## 開発
 
 ```sh
