@@ -1,0 +1,141 @@
+# sshnote
+
+[![test](https://github.com/ta-061/sshnote/actions/workflows/test.yml/badge.svg)](https://github.com/ta-061/sshnote/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/ta-061/sshnote)](https://github.com/ta-061/sshnote/releases)
+[![license](https://img.shields.io/github/license/ta-061/sshnote)](LICENSE)
+
+**Remember what each SSH host is for.** English | [日本語](README.ja.md)
+
+sshnote lists the hosts in your `~/.ssh/config` next to notes you write yourself, and connects to the one you pick.
+
+![Host list with notes](docs/images/list.png)
+
+- **Your SSH config is never modified.** Notes are kept in a separate file.
+- **Search by note.** Type `gpu` or `backup` instead of recalling a host name.
+- **Notes in Tab completion.** `ssh <Tab>` shows them too (zsh).
+- **Spots shared addresses.** Aliases that point to the same address are listed together.
+- **No dependencies.** One Python file, standard library only. English and Japanese interface.
+
+## Requirements
+
+| | |
+|---|---|
+| OS | macOS or Linux |
+| Python | 3.9 or later |
+| SSH | OpenSSH client (`ssh`) |
+| Shell | Any. Tab completion needs zsh |
+
+Native Windows is not supported.
+
+## Install
+
+### Homebrew (macOS, Linux)
+
+```sh
+brew tap ta-061/sshnote https://github.com/ta-061/sshnote
+brew install ta-061/sshnote/sshnote
+```
+
+### uv
+
+```sh
+uv tool install git+https://github.com/ta-061/sshnote
+```
+
+### pipx
+
+```sh
+pipx install git+https://github.com/ta-061/sshnote
+```
+
+### Single file
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.0/sshnote.py -o ~/.local/bin/sshnote
+chmod +x ~/.local/bin/sshnote
+```
+
+Make sure `~/.local/bin` is in your `PATH`.
+
+### From source
+
+```sh
+git clone https://github.com/ta-061/sshnote.git
+cd sshnote
+./sshnote.py
+```
+
+## Usage
+
+Run `sshnote` to open the list.
+
+| Key | Action |
+|---|---|
+| `k` / `l` | Move up / down (`j` and the arrow keys work too) |
+| `Enter` | Connect |
+| `Tab` | Write a note |
+| `/` | Search names, notes and addresses |
+| `Esc` | Leave search, or quit |
+| `q` | Quit |
+
+While searching, letters go into the search box, so move with the arrow keys.
+
+![Editing a note](docs/images/edit.png)
+
+You can also work from the command line:
+
+```sh
+sshnote list                              # print hosts and notes
+sshnote note gpu "Lab GPU box"            # set a note ("" deletes it)
+sshnote --config ./other_config           # use another ssh config
+```
+
+## Tab completion (zsh)
+
+Add this line to the end of `~/.zshrc`, then open a new terminal:
+
+```sh
+eval "$(sshnote init zsh)"
+```
+
+Type `ssh ` and press `Tab` to see your hosts. Press `Tab` again to choose one with the arrow keys. It also works for `scp`, `sftp` and `rsync`.
+
+![Tab completion with notes](docs/images/completion.png)
+
+If zsh completion is not enabled yet, this line enables it.
+
+## Language
+
+The interface follows your locale, or your system language on macOS. To choose it yourself, set `SSHNOTE_LANG=en` or `SSHNOTE_LANG=ja`, or pass `--lang`.
+
+## Where notes are stored
+
+Notes and last-used dates are in `~/.config/sshnote/notes.json` (or under `$XDG_CONFIG_HOME`), readable only by you. The file is **not encrypted**, so do not put passwords in it.
+
+sshnote makes no network connections itself. It only starts `ssh`.
+
+## Limitations
+
+- Options inside `Match` blocks are not shown in the list. `ssh` still applies them when you connect.
+- "Last used" only counts connections started from the sshnote list.
+
+## Similar tools
+
+- [zsh-ssh](https://github.com/sunlei/zsh-ssh): fzf-based zsh completion, with descriptions written in the ssh config
+- [sshclick](https://github.com/karlot/sshclick): manages the ssh config, with groups and host info stored as comments
+- [purple](https://github.com/erickochen/purple) and [lazyssh](https://github.com/Adembc/lazyssh): full-featured SSH managers with tags
+
+sshnote is a smaller tool for people who want notes without anything editing their ssh config.
+
+## Development
+
+```sh
+python3 -m unittest discover tests
+```
+
+The tests drive the real interface in a pseudo-terminal with a fake `ssh`. Bug reports and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)

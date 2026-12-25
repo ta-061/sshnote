@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sshnote"
+version = "0.1.0"
+description = "Remember what each SSH host is for: browse ~/.ssh/config with notes, then connect"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ssh", "ssh-config", "tui", "cli", "zsh-completion"]
+classifiers = [
+  "Environment :: Console :: Curses",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Natural Language :: English",
+  "Natural Language :: Japanese",
+  "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://github.com/ta-061/sshnote"
+Issues = "https://github.com/ta-061/sshnote/issues"
+
+[project.scripts]
+sshnote = "sshnote:main"
+
+[tool.setuptools]
+py-modules = ["sshnote"]
