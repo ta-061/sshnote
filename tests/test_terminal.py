@@ -104,6 +104,8 @@ class TerminalTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("zsh"), "zsh is not installed")
     def test_zsh_completion(self):
         self.write(".config/sshnote/notes.json", '{"gpu": {"note": "Lab-GPU-box"}}')
+        # Ubuntu's /etc/zsh/zshrc runs its own compinit, which can stop at a prompt.
+        self.write(".zshenv", "skip_global_compinit=1\n")
         self.write(".zshrc", 'PATH="$HOME/bin:$PATH"\neval "$(sshnote init zsh)"\nPS1="READY> "\n')
         term = self.start("zsh", "-i")
         term.expect("READY> ")
