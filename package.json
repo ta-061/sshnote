@@ -1,6 +1,6 @@
 {
   "name": "sshnote",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Remember what each SSH host is for: browse ~/.ssh/config with notes, then connect (requires Python 3.9+)",
   "keywords": ["ssh", "ssh-config", "cli", "tui", "zsh-completion"],
   "homepage": "https://github.com/ta-061/sshnote",
@@ -10,5 +10,6 @@
   "author": "ta-061",
   "bin": { "sshnote": "sshnote.py" },
   "files": ["sshnote.py", "README.ja.md"],
-  "os": ["darwin", "linux"]
+  "os": ["darwin", "linux"],
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" }
 }

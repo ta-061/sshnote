@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sshnote"
-version = "0.1.1"
+version = "0.1.2"
 description = "Remember what each SSH host is for: browse ~/.ssh/config with notes, then connect"
 readme = "README.md"
 requires-python = ">=3.9"

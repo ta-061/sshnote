@@ -62,7 +62,7 @@ sshnote is written in Python, so Python 3.9 or later is still required.
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.1/sshnote.py -o ~/.local/bin/sshnote
+curl -fsSL https://raw.githubusercontent.com/ta-061/sshnote/v0.1.2/sshnote.py -o ~/.local/bin/sshnote
 chmod +x ~/.local/bin/sshnote
 ```
 
