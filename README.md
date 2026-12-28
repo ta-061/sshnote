@@ -8,7 +8,7 @@
 
 sshnote lists the hosts in your `~/.ssh/config` next to notes you write yourself, and connects to the one you pick.
 
-![Host list with notes](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/list.png)
+![Demo: notes in Tab completion, then finding a host by its note and connecting](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/demo.gif)
 
 - **Your SSH config is never modified.** Notes are kept in a separate file.
 - **Search by note.** Type `gpu` or `backup` instead of recalling a host name.

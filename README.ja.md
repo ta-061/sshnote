@@ -8,7 +8,7 @@
 
 `~/.ssh/config` の接続先を、自分で書いたメモと並べて表示し、選んで接続できます。
 
-![メモ付きの接続先一覧](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/list-ja.png)
+![デモ：Tab 補完でのメモ表示と、メモで検索して接続する様子](https://raw.githubusercontent.com/ta-061/sshnote/main/docs/images/demo-ja.gif)
 
 - **SSH の設定を書き換えません。** メモは別のファイルに保存します。
 - **メモで検索できます。** 接続先の名前を忘れても、「研究室」や「バックアップ」で探せます。
